@@ -67,6 +67,22 @@ function App() {
       if(firstCard.value === card.value){
         alert("matchh");
       }
+      else {
+        setTimeout(()=>{
+          const flippedBackCards = newCards.map((selectedCard)=>{
+             if(NewFlippedCards.includes(selectedCard.id) || card.id === selectedCard.id){
+              return {...selectedCard,isFlipped: false }
+             }
+             else {
+              return selectedCard
+             }
+          })
+          setCards(flippedBackCards)
+
+          setFlippedCards([]);
+        }, 1000)
+
+      }
     }
   }
   
