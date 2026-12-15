@@ -1,6 +1,6 @@
 
 
-export const GameHeader = ({moves, score}) => {
+export const GameHeader = ({moves, score, onReset}) => {
     return (
         <div className="game-header">
 
@@ -16,9 +16,8 @@ export const GameHeader = ({moves, score}) => {
                     <span className = "stat-label">Moves:</span> 
                     <span className = "stat-value">{moves}</span>
                 </div>
-
             </div>
-
+            <button className="reset-btn" onClick={onReset} >New Game</button>
         </div>
     )
 
