@@ -1,5 +1,6 @@
 import { GameHeader } from "./Components/GameHeader"
 import { Card } from "./Components/Card"
+import {WinMessage} from "./Components/WinMessage"
 import { useState, useEffect } from "react";
 
 
@@ -29,16 +30,30 @@ function App() {
   const [matchedCards, setMatchedCards] = useState([]);
   const [score, setScore] = useState(0);
   const [moves, setMoves] = useState(0);
+  const [isLocked, setIsLocked] = useState(false);
+
+  const shuffleArray = (array) =>{
+     const shuffled = [...array];
+     for( let i=shuffled.length -1; i>0; i--){
+      const j=(Math.floor(Math.random() * i+1));
+      [shuffled[i], shuffled[j]] = [shuffled[j] , shuffled[i]];
+     }
+     return shuffled;
+  }
  
   const initializeGame = () => {
-    const finalCards = cardValues.map((value, index) => ({
+
+    const shuffled = shuffleArray(cardValues);
+    const finalCards = shuffled.map((value, index) => ({
       id : index,
       value,
       isFlipped : false,
       isMatched : false,
     }))
     
+    
     setCards(finalCards);
+    setIsLocked(false);
     setMoves(0);
     setScore(0);
     setFlippedCards([]);
@@ -51,7 +66,7 @@ function App() {
 
   const handleCardClick = (card) => {
     //Don't allow clicking if card is already flipped
-    if(card.isFlipped || card.isMatched) {
+    if(card.isFlipped || card.isMatched || isLocked || flippedCards.length===2) {
       return; 
     }
     const newCards = cards.map((selectedCard)=> {
@@ -69,6 +84,7 @@ function App() {
     setFlippedCards(NewFlippedCards);
     
     if(flippedCards.length === 1){
+      setIsLocked(true);
       const firstCard = cards[flippedCards[0]];
 
       if(firstCard.value === card.value){
@@ -86,6 +102,7 @@ function App() {
           }
          ))
          setFlippedCards([])
+         setIsLocked(false);
 
         }, 500)
         
@@ -104,17 +121,22 @@ function App() {
           setCards(flippedBackCards)
 
           setFlippedCards([]);
-        }, 500)
+          setIsLocked(false);
+        }, 1000)
 
       }
     }
 
     setMoves((finalMoves)=> finalMoves+1)
   }
+
+  const isGameComplete = matchedCards.length === cardValues.length
   
   return (
     <div className="app">
       <GameHeader score={score} moves={moves} onReset={initializeGame}/>
+
+      {isGameComplete && <WinMessage moves = {moves}/>}
 
       <div className = "cards-grid">
         {cards.map((card)=>(
